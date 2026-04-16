@@ -106,16 +106,16 @@ class BiFPNClassifier(nn.Module):
         c5 = self.stage4(c4)   # [B, 256,  6,  6]
 
         # Lateral projections
-        l2 = self.lat2(c2)
-        l3 = self.lat3(c3)
-        l4 = self.lat4(c4)
-        l5 = self.lat5(c5)
+        lat2 = self.lat2(c2)
+        lat3 = self.lat3(c3)
+        lat4 = self.lat4(c4)
+        lat5 = self.lat5(c5)
 
         # Top-down pass
-        td5 = l5
-        td4 = self.td_fuse4(l4, F.interpolate(td5, size=c4.shape[-2:], mode="nearest"))
-        td3 = self.td_fuse3(l3, F.interpolate(td4, size=c3.shape[-2:], mode="nearest"))
-        td2 = self.td_fuse2(l2, F.interpolate(td3, size=c2.shape[-2:], mode="nearest"))
+        td5 = lat5
+        td4 = self.td_fuse4(lat4, F.interpolate(td5, size=lat4.shape[-2:], mode="nearest"))
+        td3 = self.td_fuse3(lat3, F.interpolate(td4, size=lat3.shape[-2:], mode="nearest"))
+        td2 = self.td_fuse2(lat2, F.interpolate(td3, size=lat2.shape[-2:], mode="nearest"))
 
         # Bottom-up pass
         p2 = td2

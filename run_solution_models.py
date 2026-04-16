@@ -36,6 +36,9 @@ def main():
 
     print("\nSummary:")
     for name, values in summary.items():
+        if values.get("status") != "ok":
+            print(f"  - {name}: FAILED")
+            continue
         acc  = values["val_accuracy"]
         loss = values["val_loss"]
         print(f"  - {name}: val_loss={loss:.4f},  val_accuracy={acc:.3f}  ({acc * 100:.1f}%)")

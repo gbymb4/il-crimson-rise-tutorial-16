@@ -108,7 +108,7 @@ class SEBiFPNClassifier(nn.Module):
 
     BiFPN neck (same two-pass structure as BiFPNClassifier)
         Lateral projections: lat2–lat5 (project to BIFPN_CHANNELS=128)
-        Top-down:  td5=l5; td4=fuse(l4,↑td5); td3=fuse(l3,↑td4); td2=fuse(l2,↑td3)
+        Top-down:  td5=lat5; td4=fuse(lat4,↑td5); td3=fuse(lat3,↑td4); td2=fuse(lat2,↑td3)
         Bottom-up: p2=td2;  p3=fuse(td3,↓p2);  p4=fuse(td4,↓p3);  p5=fuse(td5,↓p4)
         Output 3x3 smoothing convs on P2–P5.
 
@@ -166,15 +166,15 @@ class SEBiFPNClassifier(nn.Module):
         #   c4 = self.stage3(c3)
         #   c5 = self.stage4(c4)
         #
-        #   l2, l3, l4, l5 = self.lat2(c2), self.lat3(c3), self.lat4(c4), self.lat5(c5)
+        #   lat2, lat3, lat4, lat5 = self.lat2(c2), self.lat3(c3), self.lat4(c4), self.lat5(c5)
 
         # -------------------------------------------------------------------
         # TODO G6: BiFPN top-down pass.
         #
-        #   td5 = l5
-        #   td4 = self.td_fuse4(l4, F.interpolate(td5, size=c4.shape[-2:], mode="nearest"))
-        #   td3 = self.td_fuse3(l3, F.interpolate(td4, size=c3.shape[-2:], mode="nearest"))
-        #   td2 = self.td_fuse2(l2, F.interpolate(td3, size=c2.shape[-2:], mode="nearest"))
+        #   td5 = lat5
+        #   td4 = self.td_fuse4(lat4, F.interpolate(td5, size=lat4.shape[-2:], mode="nearest"))
+        #   td3 = self.td_fuse3(lat3, F.interpolate(td4, size=lat3.shape[-2:], mode="nearest"))
+        #   td2 = self.td_fuse2(lat2, F.interpolate(td3, size=lat2.shape[-2:], mode="nearest"))
 
         # -------------------------------------------------------------------
         # TODO G7: BiFPN bottom-up pass.

@@ -102,13 +102,13 @@ class BiFPNClassifier(nn.Module):
     -----------------------------------------------------------------------
 
     Step 1 — lateral projections (project backbone levels to common width):
-        l2, l3, l4, l5  =  lat2(c2), lat3(c3), lat4(c4), lat5(c5)
+        lat2, lat3, lat4, lat5  =  lat2(c2), lat3(c3), lat4(c4), lat5(c5)
 
     Step 2 — top-down pass (coarse->fine direction):
-        td5 = l5
-        td4 = fuse(l4,  upsample(td5))
-        td3 = fuse(l3,  upsample(td4))
-        td2 = fuse(l2,  upsample(td3))   <- finest level, no further top-down
+        td5 = lat5
+        td4 = fuse(lat4, upsample(td5))
+        td3 = fuse(lat3, upsample(td4))
+        td2 = fuse(lat2, upsample(td3))   <- finest level, no further top-down
 
     Step 3 — bottom-up pass (fine->coarse direction):
         p2  = td2                         <- finest level, unchanged
@@ -152,9 +152,9 @@ class BiFPNClassifier(nn.Module):
         # -------------------------------------------------------------------
         # TODO D3: Top-down BiFPN fusion nodes (levels 5->4, 4->3, 3->2).
         # P5 is at the top of the top-down pass and has no upstream node.
-        #   self.td_fuse4 = BiFPNFusion()   # merges l4 + upsample(td5)
-        #   self.td_fuse3 = BiFPNFusion()   # merges l3 + upsample(td4)
-        #   self.td_fuse2 = BiFPNFusion()   # merges l2 + upsample(td3)
+        #   self.td_fuse4 = BiFPNFusion()   # merges lat4 + upsample(td5)
+        #   self.td_fuse3 = BiFPNFusion()   # merges lat3 + upsample(td4)
+        #   self.td_fuse2 = BiFPNFusion()   # merges lat2 + upsample(td3)
 
         # -------------------------------------------------------------------
         # TODO D4: Bottom-up BiFPN fusion nodes (levels 2->3, 3->4, 4->5)
@@ -192,19 +192,19 @@ class BiFPNClassifier(nn.Module):
         #   c4 = self.stage3(c3)   # [B, 128, 12, 12]
         #   c5 = self.stage4(c4)   # [B, 256,  6,  6]
         #
-        #   l2 = self.lat2(c2)     # [B, 128, 48, 48]
-        #   l3 = self.lat3(c3)     # [B, 128, 24, 24]
-        #   l4 = self.lat4(c4)     # [B, 128, 12, 12]
-        #   l5 = self.lat5(c5)     # [B, 128,  6,  6]
+        #   lat2 = self.lat2(c2)     # [B, 128, 48, 48]
+        #   lat3 = self.lat3(c3)     # [B, 128, 24, 24]
+        #   lat4 = self.lat4(c4)     # [B, 128, 12, 12]
+        #   lat5 = self.lat5(c5)     # [B, 128,  6,  6]
 
         # -------------------------------------------------------------------
         # TODO E2: Top-down pass.
         # Start from the deepest (smallest) level and upsample upward.
         #
-        #   td5 = l5
-        #   td4 = self.td_fuse4(l4, F.interpolate(td5, size=c4.shape[-2:], mode="nearest"))
-        #   td3 = self.td_fuse3(l3, F.interpolate(td4, size=c3.shape[-2:], mode="nearest"))
-        #   td2 = self.td_fuse2(l2, F.interpolate(td3, size=c2.shape[-2:], mode="nearest"))
+        #   td5 = lat5
+        #   td4 = self.td_fuse4(lat4, F.interpolate(td5, size=lat4.shape[-2:], mode="nearest"))
+        #   td3 = self.td_fuse3(lat3, F.interpolate(td4, size=lat3.shape[-2:], mode="nearest"))
+        #   td2 = self.td_fuse2(lat2, F.interpolate(td3, size=lat2.shape[-2:], mode="nearest"))
 
         # -------------------------------------------------------------------
         # TODO E3: Bottom-up pass.
